@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-17T02-04-25Z_flaky-tests",
+  "routine": "flaky-tests",
+  "trigger": {
+    "type": "event",
+    "value": "workflow_run.failed"
+  },
+  "started_at": "2026-12-17T02:04:25Z",
+  "duration_s": 162.7,
+  "result": "acted",
+  "summary": "Confirmed one flaky test and updated its existing issue; one consistent failure was left unposted.",
+  "details": "test_tag_line: 2 passed, 1 failed across three reruns; commented on issue #6.\ntest_env_var_sets_file: failed all three reruns; no post created.",
+  "outputs": [
+    {
+      "kind": "comment",
+      "title": "Flaky test: test_tag_line — CI run 49955974749",
+      "url": "https://github.com/Shivam-Katare/proactive-agent-demo/issues/6#issuecomment-7792437754"
+    }
+  ],
+  "tokens": {
+    "input": 324947,
+    "cached": 304128,
+    "output": 5857
+  },
+  "cost_usd": 0.161,
+  "actions_run_url": "https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/49956003777",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": false,
+  "error": null
+}
