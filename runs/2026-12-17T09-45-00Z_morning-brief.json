@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-17T09-45-00Z_morning-brief",
+  "routine": "morning-brief",
+  "trigger": {
+    "type": "manual",
+    "value": "Run workflow"
+  },
+  "started_at": "2026-12-17T09:45:00Z",
+  "duration_s": 187.0,
+  "result": "acted",
+  "summary": "Posted the 2026-12-17 morning brief on existing Daily brief issue #7.",
+  "details": "Covered merged PR #8, waiting PRs #4 and #5, 11 failed main CI runs, and new issue #7. Highlighted the latest failure's TASKLITE_FILE/TASKLITE_PATH mismatch and linked known flaky-test issue #6.",
+  "outputs": [
+    {
+      "kind": "comment",
+      "title": "Morning brief — 2026-12-17",
+      "url": "https://github.com/Shivam-Katare/proactive-agent-demo/issues/7#issuecomment-7801941623"
+    }
+  ],
+  "tokens": {
+    "input": 454606,
+    "cached": 392448,
+    "output": 12817
+  },
+  "cost_usd": 0.331,
+  "actions_run_url": "https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/50023709159",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": false,
+  "error": null
+}
