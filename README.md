@@ -29,7 +29,7 @@ tasklite done 1
 
 ### Where tasks are stored
 
-By default tasks go to `~/.tasklite.json`. To use another file, set `TASKLITE_PATH` or pass `--file`:
+By tasks go to `~/.tasklite.json`. To use another file, set `TASKLITE_PATH` or pass `--file`:
 
 ```bash
 export TASKLITE_PATH=./work-tasks.json
