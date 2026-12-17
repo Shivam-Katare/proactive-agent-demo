@@ -12,7 +12,7 @@ PRIORITIES = ("low", "normal", "high")
 
 
 def store_path() -> Path:
-    return Path(os.getenv("TASKLITE_FILE", DEFAULT_FILE))
+    return Path(os.getenv("TASKLITE_PATH", DEFAULT_FILE))
 
 
 @dataclass
