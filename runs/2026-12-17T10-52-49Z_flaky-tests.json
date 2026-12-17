@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-17T10-52-49Z_flaky-tests",
+  "routine": "flaky-tests",
+  "trigger": {
+    "type": "event",
+    "value": "workflow_run.failed"
+  },
+  "started_at": "2026-12-17T10:52:49Z",
+  "duration_s": 141.6,
+  "result": "quiet",
+  "summary": "test_env_var_sets_file failed all three reruns, so it is a real failure and nothing was posted.",
+  "details": "CI run: https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/50035695093\nReruns: 3 failed, 0 passed; each failed at tests/test_cli.py:33 with AssertionError: assert False.",
+  "outputs": [],
+  "tokens": {
+    "input": 87627,
+    "cached": 72768,
+    "output": 1555
+  },
+  "cost_usd": 0.0598,
+  "actions_run_url": "https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/50035739281",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": false,
+  "error": null
+}
