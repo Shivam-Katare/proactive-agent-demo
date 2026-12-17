@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-17T03-02-23Z_flaky-tests",
+  "routine": "flaky-tests",
+  "trigger": {
+    "type": "event",
+    "value": "workflow_run.failed"
+  },
+  "started_at": "2026-12-17T03:02:23Z",
+  "duration_s": 127.3,
+  "result": "quiet",
+  "summary": "test_env_var_sets_file failed all three reruns, so no flaky-test issue or comment was created.",
+  "details": "Ran `pytest -q tests/test_cli.py::test_env_var_sets_file` three times on commit 1783c8d. Every rerun failed with `AssertionError: assert False` at tests/test_cli.py:33, matching the CI failure.",
+  "outputs": [],
+  "tokens": {
+    "input": 175713,
+    "cached": 157184,
+    "output": 3914
+  },
+  "cost_usd": 0.1076,
+  "actions_run_url": "https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/49963679278",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": false,
+  "error": null
+}
