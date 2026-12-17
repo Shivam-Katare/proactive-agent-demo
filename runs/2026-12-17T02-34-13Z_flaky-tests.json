@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-17T02-34-13Z_flaky-tests",
+  "routine": "flaky-tests",
+  "trigger": {
+    "type": "event",
+    "value": "workflow_run.failed"
+  },
+  "started_at": "2026-12-17T02:34:13Z",
+  "duration_s": 73.0,
+  "result": "failed",
+  "summary": "Stopped by signal 15 while the routine was running",
+  "details": "The run was stopped from outside (cancelled, or the job ran out of time).",
+  "outputs": [],
+  "tokens": {
+    "input": 0,
+    "cached": 0,
+    "output": 0
+  },
+  "cost_usd": 0.0,
+  "actions_run_url": "https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/49960343641",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": false,
+  "error": "Stopped by signal 15 while the routine was running"
+}
