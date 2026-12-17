@@ -8,6 +8,11 @@ A tiny task list for your terminal. Tasks are stored in one JSON file.
 pip install -e .
 ```
 
+## Quick start
+
+tasklite add "My first task"
+tasklite list
+
 ## Usage
 
 ```bash
