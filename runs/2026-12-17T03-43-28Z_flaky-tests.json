@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-17T03-43-28Z_flaky-tests",
+  "routine": "flaky-tests",
+  "trigger": {
+    "type": "event",
+    "value": "workflow_run.failed"
+  },
+  "started_at": "2026-12-17T03:43:28Z",
+  "duration_s": 111.2,
+  "result": "quiet",
+  "summary": "test_env_var_sets_file failed all three reruns, confirming a real failure rather than a flaky test; no issue or comment was created.",
+  "details": "CI run: https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/49967934127. Test: tests/test_cli.py::test_env_var_sets_file (assertion at line 33). Each rerun used `pytest -q tests/test_cli.py::test_env_var_sets_file` and failed with `AssertionError: assert False`.",
+  "outputs": [],
+  "tokens": {
+    "input": 120744,
+    "cached": 112448,
+    "output": 2623
+  },
+  "cost_usd": 0.0653,
+  "actions_run_url": "https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/49967976819",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": false,
+  "error": null
+}

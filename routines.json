@@ -45,18 +45,6 @@
       "enabled": true
     },
     {
-      "name": "permission-check",
-      "title": "Permission check (test only)",
-      "description": "Test routine. Tries commands this routine isn't allowed to run, to confirm they are blocked. Delete after testing.",
-      "trigger": {
-        "type": "manual",
-        "value": "",
-        "label": "Manual only"
-      },
-      "next_run_at": null,
-      "enabled": true
-    },
-    {
       "name": "stale-prs",
       "title": "Stale PRs",
       "description": "Every Monday, finds PRs with no activity for 7+ days and comments on each with what it's waiting on and the next step.",
