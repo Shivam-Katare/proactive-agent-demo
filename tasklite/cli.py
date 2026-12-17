@@ -12,6 +12,7 @@ from .store import PRIORITIES, Store
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="tasklite", description="A tiny task list for your terminal.")
     parser.add_argument("--file", help="task file to use (default: $TASKLITE_FILE or ~/.tasklite.json)")
+    parser.add_argument("--version", action="version", version="tasklite 0.1.0")
     sub = parser.add_subparsers(dest="command", required=True)
 
     add = sub.add_parser("add", help="add a task")
