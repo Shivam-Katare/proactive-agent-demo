@@ -82,3 +82,9 @@ jobs:
           NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: python .proactive/run_routines.py run
+
+      # Make sure no agent process outlives the job, so it can't block the next run.
+      # `always()` runs this even when the job is cancelled or a step failed.
+      - name: Clean up
+        if: always()
+        run: pkill -9 -f opencode || true

@@ -44,6 +44,16 @@ def kill_tree(proc: subprocess.Popen) -> None:
         pass
 
 
+def kill_leftovers() -> None:
+    """In GitHub Actions, kill any OpenCode process still running, e.g. a background server it started
+    in its own process group. Only on the CI runner, never on your machine."""
+    if os.name == "posix" and os.getenv("GITHUB_ACTIONS") == "true":
+        try:
+            subprocess.run(["pkill", "-9", "-f", "opencode"], capture_output=True, timeout=10)
+        except (subprocess.SubprocessError, OSError):
+            pass
+
+
 def set_child(proc: subprocess.Popen | None) -> None:
     """Register the running agent process. If a stop already came in, kill it right away."""
     _state["child"] = proc
@@ -71,6 +81,7 @@ def _handler(signum, _frame):
     child = _state["child"]
     if child is not None and child.poll() is None:
         kill_tree(child)
+    kill_leftovers()
     if first:
         _note(f"\n{message()}. Finishing up: recording this run and starting no new routines.\n")
 

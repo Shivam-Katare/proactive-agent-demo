@@ -270,6 +270,7 @@ def cmd_run(args, cfg: Config, cwd: Path) -> int:
             save_record(record, routines, cfg, event, log if push_log else None)
     finally:
         records.write_job_summary(done)  # even if something above went wrong
+        stop.kill_leftovers()
 
     return 1 if errors or stop.requested() or any(r.result == "failed" for r in done) else 0
 

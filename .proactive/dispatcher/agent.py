@@ -137,6 +137,10 @@ def _run(cmd: list[str], prompt: str, env: dict, cwd: Path, timeout_s: int) -> t
         timed_out = True
     finally:
         stop.set_child(None)
+        # OpenCode can leave background processes behind. Left running, they keep the job open
+        # ("Cleaning up orphan processes") and block the next run.
+        stop.kill_tree(proc)
+        stop.kill_leftovers()
     for t in readers:
         t.join(timeout=5)
     err = "".join(err_lines).strip()
