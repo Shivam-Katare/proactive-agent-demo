@@ -41,7 +41,7 @@
         "value": "0 9 * * 1-5",
         "label": "0 9 * * 1-5 (UTC)"
       },
-      "next_run_at": "2026-12-17T09:00:00Z",
+      "next_run_at": "2026-12-18T09:00:00Z",
       "enabled": true
     },
     {

@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-17T09-40-02Z_flaky-tests",
+  "routine": "flaky-tests",
+  "trigger": {
+    "type": "event",
+    "value": "workflow_run.failed"
+  },
+  "started_at": "2026-12-17T09:40:02Z",
+  "duration_s": 123.1,
+  "result": "quiet",
+  "summary": "Reproduced test_env_var_sets_file on all 3 reruns against c149fd2; it is a real failure, not flaky, so nothing was posted.",
+  "details": "CI run: https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/50022753864\nAll three isolated pytest reruns failed with the same AssertionError at tests/test_cli.py:33 (0 passed, 3 failed). No code or tests were changed.",
+  "outputs": [],
+  "tokens": {
+    "input": 74507,
+    "cached": 60160,
+    "output": 1954
+  },
+  "cost_usd": 0.0603,
+  "actions_run_url": "https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/50022811512",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": false,
+  "error": null
+}
