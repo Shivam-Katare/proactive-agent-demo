@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-17T15-28-35Z_morning-brief",
+  "routine": "morning-brief",
+  "trigger": {
+    "type": "schedule",
+    "value": "0 9 * * 1-5"
+  },
+  "started_at": "2026-12-17T15:28:35Z",
+  "duration_s": 312.2,
+  "result": "acted",
+  "summary": "Posted the morning brief covering PR activity and the latest failed main CI run.",
+  "details": "Included new PR #9, review wait times for PRs #4, #5, and #9, and CI run 50035426768. No PRs were merged and no issues were created since the cutoff.",
+  "outputs": [
+    {
+      "kind": "comment",
+      "title": "Morning brief — 2026-12-17",
+      "url": "https://github.com/Studio1HQ/proactive-agent-demo/issues/7#issuecomment-7811115275"
+    }
+  ],
+  "tokens": {
+    "input": 393437,
+    "cached": 322944,
+    "output": 8711
+  },
+  "cost_usd": 0.2927,
+  "actions_run_url": "https://github.com/Studio1HQ/proactive-agent-demo/actions/runs/50088674916",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": false,
+  "error": null
+}

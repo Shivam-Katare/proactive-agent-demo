@@ -1,5 +1,5 @@
 {
-  "repo": "Shivam-Katare/proactive-agent-demo",
+  "repo": "Studio1HQ/proactive-agent-demo",
   "model": "moonshotai/Kimi-K3.1-Pro",
   "provider": "Nebius Token Factory",
   "prices_usd_per_1m_tokens": {
