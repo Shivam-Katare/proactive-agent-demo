@@ -1,0 +1,83 @@
+# Proactive agent: runs your coding agent (OpenCode) on schedules and GitHub events.
+# Routines live in .proactive/routines/. Run `python .proactive/run_routines.py check` after editing.
+#
+# Keep the triggers below in sync with your routines:
+# - every routine `schedule` needs the same cron line here (UTC; GitHub may start a few minutes late)
+# - every routine `event` needs its event here (e.g. push, workflow_run, pull_request)
+
+name: Proactive agent
+
+on:
+  schedule:
+    - cron: "0 9 * * 1-5"   # morning-brief
+    - cron: "0 8 * * 1"     # stale-prs
+  workflow_run:
+    workflows: ["CI"]       # flaky-tests: the exact `name:` of your CI workflow(s)
+    types: [completed]
+  push:
+    branches: [main]        # docs-drift: your default branch
+  workflow_dispatch:
+    inputs:
+      routine:
+        description: "Routine to run now: a name, several names separated by commas, or 'all'"
+        required: true
+        default: morning-brief
+      dry_run:
+        description: "Dry run: read only, report what it would do"
+        type: boolean
+        default: false
+      settings:
+        description: "Optional setting overrides, e.g. idle_days=0, lookback_hours=72"
+        required: false
+        default: ""
+
+permissions:
+  contents: write           # push PR branches and the proactive-log branch
+  pull-requests: write
+  issues: write
+  actions: read             # read CI runs and logs
+
+concurrency:
+  group: proactive-agent-${{ github.event_name }}-${{ github.event.inputs.routine || github.ref }}
+  cancel-in-progress: false
+
+env:
+  OPENCODE_VERSION: "1.4.0" # the kit is tested with this version; newer ones changed the config format
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dispatcher dependencies
+        run: pip install -r .proactive/requirements.txt
+
+      # Decides which routines match this event, without calling the model.
+      # Most events (e.g. a CI run that passed) stop here, so they cost almost nothing.
+      - name: Plan
+        id: plan
+        run: python .proactive/run_routines.py plan
+
+      - name: Install OpenCode
+        if: steps.plan.outputs.has_work == 'true'
+        run: npm install -g "opencode-ai@${OPENCODE_VERSION}"
+
+      # Install the project's dependencies so routines that run tests (flaky-tests) work.
+      - name: Install project dependencies
+        if: steps.plan.outputs.has_work == 'true'
+        run: pip install -e . pytest
+
+      - name: Run routines
+        if: steps.plan.outputs.has_work == 'true'
+        env:
+          NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: python .proactive/run_routines.py run
