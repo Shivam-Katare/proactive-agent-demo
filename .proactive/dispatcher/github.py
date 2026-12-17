@@ -8,11 +8,17 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from . import stop
+
 
 def gh(*args: str, cwd: Path) -> str:
     if not shutil.which("gh"):
         raise RuntimeError("GitHub CLI (gh) is not installed")
-    result = subprocess.run(["gh", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8")
+    try:
+        result = subprocess.run(["gh", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+                                timeout=stop.network_timeout(120))
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"gh {' '.join(args[:2])} timed out") from None
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or f"gh {' '.join(args)} failed")
     return result.stdout

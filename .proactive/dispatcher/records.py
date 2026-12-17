@@ -17,6 +17,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import stop
 from .config import IN_ACTIONS, KIT_DIR
 
 BOT_NAME = "github-actions[bot]"
@@ -48,8 +49,17 @@ def cost_usd(tokens: dict, prices: dict) -> float:
     return round(total / 1_000_000, 4)
 
 
-def _git(*args: str, cwd: Path, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=check)
+def _git(*args: str, cwd: Path, check: bool = True, timeout: float | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=check, timeout=timeout)
+
+
+def _fetch(branch: str, remote_ref: str, repo: Path) -> bool:
+    """Fetch the log branch. False if it doesn't exist yet, or the network is slow or down."""
+    try:
+        return _git("fetch", "--quiet", "origin", f"+refs/heads/{branch}:{remote_ref}", cwd=repo, check=False,
+                    timeout=stop.network_timeout(60)).returncode == 0
+    except (subprocess.SubprocessError, OSError):
+        return False
 
 
 class LogBranch:
@@ -60,9 +70,7 @@ class LogBranch:
         self.remote_ref = f"refs/remotes/origin/{branch}"
         self.available = False
         if branch:
-            fetched = _git("fetch", "--quiet", "origin", f"+refs/heads/{branch}:{self.remote_ref}",
-                           cwd=repo, check=False)
-            self.available = fetched.returncode == 0
+            self.available = _fetch(branch, self.remote_ref, repo)
 
     def last_run(self, routine: str) -> dict | None:
         """The most recent non-failed record of a routine, or None."""
@@ -83,10 +91,13 @@ class LogBranch:
         """Commit files (path -> content) on top of the branch and push.
 
         Uses a temporary git index, so the working checkout, the current branch and local refs
-        are never touched. Retries if another run pushed first.
+        are never touched. Retries if another run pushed first. Raises RuntimeError on any failure,
+        so callers only need to catch that.
         """
         last_error = ""
-        for _ in range(attempts):
+        for attempt in range(attempts):
+            if attempt and stop.requested():
+                break  # stopping: one quick try only, the runner is about to kill the job
             index = Path(tempfile.mkdtemp(prefix="proactive-log-")) / "index"
             env = {**os.environ, "GIT_INDEX_FILE": str(index),
                    "GIT_AUTHOR_NAME": BOT_NAME, "GIT_AUTHOR_EMAIL": BOT_EMAIL,
@@ -99,8 +110,7 @@ class LogBranch:
                 return out.decode("utf-8").strip()
 
             try:
-                exists = _git("fetch", "--quiet", "origin", f"+refs/heads/{self.branch}:{self.remote_ref}",
-                              cwd=self.repo, check=False).returncode == 0
+                exists = _fetch(self.branch, self.remote_ref, self.repo)
                 content = dict(files)
                 if exists:
                     git("read-tree", self.remote_ref)
@@ -114,13 +124,14 @@ class LogBranch:
                 parent = ["-p", self.remote_ref] if exists else []
                 commit = git("commit-tree", tree, *parent, "-m", message)
                 pushed = _git("push", "--quiet", "origin", f"{commit}:refs/heads/{self.branch}",
-                              cwd=self.repo, check=False)
+                              cwd=self.repo, check=False, timeout=stop.network_timeout(60))
                 if pushed.returncode == 0:
                     self.available = True
                     return
                 last_error = pushed.stderr.strip()
-            except subprocess.CalledProcessError as exc:
-                err = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else exc.stderr
+            except (subprocess.SubprocessError, OSError) as exc:  # failed command, timeout, git missing
+                err = getattr(exc, "stderr", None)
+                err = err.decode("utf-8", "replace") if isinstance(err, bytes) else err
                 last_error = (err or str(exc)).strip()
             finally:
                 shutil.rmtree(index.parent, ignore_errors=True)

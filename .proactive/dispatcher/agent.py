@@ -12,13 +12,13 @@ import json
 import os
 import re
 import shutil
-import signal
 import subprocess
 import tempfile
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import stop
 from .config import KIT_DIR
 
 AGENT_NAME = "proactive"
@@ -67,33 +67,8 @@ def write_config(model: str, permission: dict, max_steps: int, directory: Path) 
     return path
 
 
-_CURRENT: subprocess.Popen | None = None  # the running OpenCode process, for the stop-signal handler
-
-
-class Terminated(Exception):
-    """The dispatcher was told to stop (e.g. SIGTERM) while a routine was running."""
-
-
-def _kill_tree(proc: subprocess.Popen) -> None:
-    try:
-        if os.name == "posix":
-            os.killpg(proc.pid, signal.SIGKILL)
-        else:
-            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
-    except (ProcessLookupError, PermissionError, OSError):
-        pass
-
-
-def install_stop_handler() -> None:
-    """On SIGTERM: stop OpenCode and raise, so the routine is recorded as failed instead of vanishing."""
-
-    def handler(signum, _frame):
-        if _CURRENT is not None and _CURRENT.poll() is None:
-            _kill_tree(_CURRENT)
-        raise Terminated(f"Stopped by signal {signum} while the routine was running")
-
-    if hasattr(signal, "SIGTERM"):
-        signal.signal(signal.SIGTERM, handler)
+class Terminated(AgentError):
+    """The job was stopped from outside (cancelled or out of time) while a routine was running."""
 
 
 def describe_event(event: dict) -> str | None:
@@ -116,17 +91,17 @@ def describe_event(event: dict) -> str | None:
 
 
 def _run(cmd: list[str], prompt: str, env: dict, cwd: Path, timeout_s: int) -> tuple[str, bool]:
-    """Run OpenCode, print each step as it happens, kill the process tree on timeout.
+    """Run OpenCode, print each step as it happens, kill the process tree on timeout or stop.
 
-    Returns (stdout, timed_out).
+    Returns (stdout, timed_out). If a stop comes in, the process is killed and the caller checks
+    `stop.requested()`.
     """
-    global _CURRENT
     kwargs: dict = {"start_new_session": True} if os.name == "posix" else {}
     proc = subprocess.Popen(
         cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         cwd=cwd, env=env, text=True, encoding="utf-8", errors="replace", bufsize=1, **kwargs,
     )
-    _CURRENT = proc
+    stop.set_child(proc)  # kills it at once if a stop already came in
     out_lines: list[str] = []
     err_lines: list[str] = []
 
@@ -157,11 +132,11 @@ def _run(cmd: list[str], prompt: str, env: dict, cwd: Path, timeout_s: int) -> t
     try:
         proc.wait(timeout=timeout_s)
     except subprocess.TimeoutExpired:
-        _kill_tree(proc)
+        stop.kill_tree(proc)
         proc.wait()
         timed_out = True
     finally:
-        _CURRENT = None
+        stop.set_child(None)
     for t in readers:
         t.join(timeout=5)
     err = "".join(err_lines).strip()
@@ -246,6 +221,8 @@ def parse_result(texts: list[str]) -> dict | None:
 
 def run_agent(prompt: str, model: str, permission: dict, max_steps: int, timeout_minutes: int,
               cwd: Path) -> AgentOutcome:
+    if stop.requested():
+        raise Terminated(stop.message())
     binary = opencode_bin()
     with tempfile.TemporaryDirectory(prefix="proactive-") as tmp:
         config_path = write_config(model, permission, max_steps, Path(tmp))
@@ -254,17 +231,19 @@ def run_agent(prompt: str, model: str, permission: dict, max_steps: int, timeout
         stdout, timed_out = _run(cmd, prompt, env, cwd, timeout_minutes * 60)
 
         session_id, errors, texts, tokens = _parse_events(stdout)
-        exported = _export(binary, session_id, env, cwd) if session_id else None
+        exported = _export(binary, session_id, env, cwd) if session_id and not stop.requested() else None
         if exported:
             texts, tokens = exported[0] or texts, exported[1]
 
     transcript = "\n".join(texts)[-4000:]
+    result = parse_result(texts)
+    if result is None and stop.requested():  # killed before it could report; a finished report still counts
+        raise Terminated(stop.message(), tokens, transcript)
     if timed_out:
         raise AgentError(f"Timed out after {timeout_minutes} min", tokens, transcript)
     if errors and not texts:
         raise AgentError(errors[-1], tokens, transcript)
 
-    result = parse_result(texts)
     if result is None:
         reason = errors[-1] if errors else "The agent finished without a <proactive-result> report"
         raise AgentError(reason, tokens, transcript)

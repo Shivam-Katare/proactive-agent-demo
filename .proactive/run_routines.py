@@ -24,8 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import yaml  # noqa: E402
 
-from dispatcher import events, github, records  # noqa: E402
-from dispatcher.agent import AgentError, Terminated, install_stop_handler, run_agent  # noqa: E402
+from dispatcher import events, github, records, stop  # noqa: E402
+from dispatcher.agent import AgentError, Terminated, run_agent  # noqa: E402
 from dispatcher.config import IN_ACTIONS, KIT_DIR, ROUTINES_DIR, WORKFLOW_FILE, Config, load_config, repo_dir  # noqa: E402
 from dispatcher.permissions import build_permission, describe_allowed  # noqa: E402
 from dispatcher.routines import Routine, load_routines, render  # noqa: E402
@@ -156,16 +156,18 @@ def run_one(r: Routine, cfg: Config, event: events.Event, cwd: Path, log: record
         record.outputs, record.tokens = outcome.outputs, outcome.tokens
         if outcome.result == "failed":
             record.error = outcome.summary
+    except Terminated as exc:  # before AgentError: it's a subclass
+        record.result, record.error, record.summary, record.tokens = "failed", str(exc), str(exc), exc.tokens
+        record.details = exc.transcript[-1500:]
     except AgentError as exc:
         record.result, record.error, record.tokens = "failed", str(exc), exc.tokens
         record.summary = str(exc)
         record.details = exc.transcript[-1500:]
-    except Terminated as exc:
-        record.result, record.error, record.summary = "failed", str(exc), str(exc)
-        record.details = "The run was stopped from outside (cancelled, or the job ran out of time)."
     except Exception as exc:  # a failed routine is recorded, never hidden
         record.result, record.error = "failed", f"{type(exc).__name__}: {exc}"
         record.summary = record.error
+        if stop.requested():  # e.g. a git/gh call cut short by the stop
+            record.details = stop.message()
     finally:
         reset_checkout(cwd, head)
     record.cost_usd = records.cost_usd(record.tokens, cfg.prices)
@@ -252,27 +254,40 @@ def cmd_run(args, cfg: Config, cwd: Path) -> int:
                 subprocess.run(["git", "config", key, value], cwd=cwd, check=False)
 
     done: list[records.RunRecord] = []
-    for r in chosen:
-        print(f"\n▶ {r.name}{' (dry run)' if dry_run else ''}")
-        record = run_one(r, cfg, event, cwd, log, overrides, dry_run)
-        done.append(record)
-        print(f"  {record.result}: {record.summary or record.error}")
-        for o in record.outputs:
-            print(f"  → {o['kind']}: {o['url']}")
-        print(f"  tokens in {record.tokens['input']:,} (cached {record.tokens['cached']:,}), "
-              f"out {record.tokens['output']:,} · ${record.cost_usd:.4f} · {record.duration_s}s")
+    try:
+        for r in chosen:
+            print(f"\n▶ {r.name}{' (dry run)' if dry_run else ''}")
+            if stop.requested():
+                print(f"  not started: {stop.message()}")
+                continue
+            record = run_one(r, cfg, event, cwd, log, overrides, dry_run)
+            done.append(record)
+            print(f"  {record.result}: {record.summary or record.error}")
+            for o in record.outputs:
+                print(f"  → {o['kind']}: {o['url']}")
+            print(f"  tokens in {record.tokens['input']:,} (cached {record.tokens['cached']:,}), "
+                  f"out {record.tokens['output']:,} · ${record.cost_usd:.4f} · {record.duration_s}s")
+            save_record(record, routines, cfg, event, log if push_log else None)
+    finally:
+        records.write_job_summary(done)  # even if something above went wrong
+
+    return 1 if errors or stop.requested() or any(r.result == "failed" for r in done) else 0
+
+
+def save_record(record: records.RunRecord, routines: list[Routine], cfg: Config, event: events.Event,
+                log: records.LogBranch | None) -> None:
+    """Keep the record locally and/or on the log branch. Never raises: losing a record is a warning,
+    not a reason to crash the run."""
+    try:
         if not IN_ACTIONS:
             print(f"  saved {records.save_local(record)}")
-        if push_log and log:
-            try:
-                log.save({f"runs/{record.id}.json": records.to_json(record),
-                          "routines.json": records.to_json(routines_json(routines, cfg, event.repo))},
-                         f"run: {record.id} ({record.result})")
-            except RuntimeError as exc:
-                print(f"::warning::{exc}" if IN_ACTIONS else f"warning: {exc}")
-
-    records.write_job_summary(done)
-    return 1 if errors or any(r.result == "failed" for r in done) else 0
+        if log:
+            log.save({f"runs/{record.id}.json": records.to_json(record),
+                      "routines.json": records.to_json(routines_json(routines, cfg, event.repo))},
+                     f"run: {record.id} ({record.result})")
+    except Exception as exc:
+        msg = f"Could not save the record of {record.id}: {exc}"
+        print(f"::warning::{msg}" if IN_ACTIONS else f"warning: {msg}")
 
 
 def cmd_list(args, cfg: Config, cwd: Path) -> int:
@@ -357,7 +372,7 @@ def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
-    install_stop_handler()
+    stop.install()
     cfg, cwd = load_config(), repo_dir()
     commands = {"run": cmd_run, "plan": cmd_plan, "check": cmd_check, "list": cmd_list}
     return commands[args.command](args, cfg, cwd)
