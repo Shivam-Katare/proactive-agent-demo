@@ -96,7 +96,8 @@ def _run(cmd: list[str], prompt: str, env: dict, cwd: Path, timeout_s: int) -> t
     Returns (stdout, timed_out). If a stop comes in, the process is killed and the caller checks
     `stop.requested()`.
     """
-    kwargs: dict = {"start_new_session": True} if os.name == "posix" else {}
+    # Own process group (so a timeout kills everything it started); unblock the stop signals we block.
+    kwargs: dict = {"start_new_session": True, "preexec_fn": stop.child_preexec} if os.name == "posix" else {}
     proc = subprocess.Popen(
         cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         cwd=cwd, env=env, text=True, encoding="utf-8", errors="replace", bufsize=1, **kwargs,
@@ -187,6 +188,7 @@ def _export(binary: str, session_id: str, env: dict, cwd: Path) -> tuple[list[st
         out = subprocess.run(
             [binary, "export", session_id], capture_output=True, text=True, encoding="utf-8",
             errors="replace", env=env, cwd=cwd, timeout=60,
+            **({"preexec_fn": stop.child_preexec} if os.name == "posix" else {}),
         ).stdout
         data = json.loads(out[out.index("{"):])
     except (subprocess.SubprocessError, ValueError, OSError):
