@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-17T01-17-50Z_stale-prs",
+  "routine": "stale-prs",
+  "trigger": {
+    "type": "manual",
+    "value": "Run workflow"
+  },
+  "started_at": "2026-12-17T01:17:50Z",
+  "duration_s": 114.2,
+  "result": "acted",
+  "summary": "Commented with next steps on two idle PRs: fix failing CI on #5 and request a reviewer on #4.",
+  "details": "PR #5 has a failing CI test run: https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/49942851313\nPR #4 has green checks and is mergeable, but has no reviews or requested reviewers.",
+  "outputs": [
+    {
+      "kind": "comment",
+      "title": "PR #5: Fix failing CI",
+      "url": "https://github.com/Shivam-Katare/proactive-agent-demo/pull/5#issuecomment-7791518627"
+    },
+    {
+      "kind": "comment",
+      "title": "PR #4: Request a reviewer",
+      "url": "https://github.com/Shivam-Katare/proactive-agent-demo/pull/4#issuecomment-7791518843"
+    }
+  ],
+  "tokens": {
+    "input": 58335,
+    "cached": 43584,
+    "output": 3276
+  },
+  "cost_usd": 0.071,
+  "actions_run_url": "https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/49949248444",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": false,
+  "error": null
+}
