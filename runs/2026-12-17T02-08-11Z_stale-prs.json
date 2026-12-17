@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-17T02-08-11Z_stale-prs",
+  "routine": "stale-prs",
+  "trigger": {
+    "type": "manual",
+    "value": "Run workflow"
+  },
+  "started_at": "2026-12-17T02:08:11Z",
+  "duration_s": 132.5,
+  "result": "quiet",
+  "summary": "No new comments needed; the routine’s previous comments are still the latest activity on both eligible PRs.",
+  "details": "PR #4: https://github.com/Shivam-Katare/proactive-agent-demo/pull/4#issuecomment-7791518843\nPR #5: https://github.com/Shivam-Katare/proactive-agent-demo/pull/5#issuecomment-7791518627\nNo newer commits, comments, or reviews were found on either PR.",
+  "outputs": [],
+  "tokens": {
+    "input": 43848,
+    "cached": 32128,
+    "output": 1516
+  },
+  "cost_usd": 0.045,
+  "actions_run_url": "https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/49956615611",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": false,
+  "error": null
+}
