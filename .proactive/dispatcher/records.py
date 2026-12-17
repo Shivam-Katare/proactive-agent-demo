@@ -151,6 +151,10 @@ def write_job_summary(records: list[RunRecord]) -> None:
         dry = " (dry run)" if r.dry_run else ""
         lines.append(f"| {r.routine}{dry} | {icon.get(r.result, r.result)} | {summary} {links} | "
                      f"{r.tokens['input']:,} / {r.tokens['output']:,} | ${r.cost_usd:.4f} |")
+    for r in records:  # the full report, collapsed, so a dry run's plan is readable on the run page
+        if r.details:
+            title = f"{r.routine}{' (dry run)' if r.dry_run else ''}: details"
+            lines += ["", f"<details><summary>{title}</summary>", "", r.details, "", "</details>"]
     with open(path, "a", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
 
