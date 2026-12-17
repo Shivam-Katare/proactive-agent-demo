@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-17T00-59-27Z_morning-brief",
+  "routine": "morning-brief",
+  "trigger": {
+    "type": "manual",
+    "value": "Run workflow"
+  },
+  "started_at": "2026-12-17T00:59:27Z",
+  "duration_s": 152.3,
+  "result": "quiet",
+  "summary": "Dry run only: no changes made; would create the Daily brief issue and post a morning-brief comment.",
+  "details": "Checked activity from 2026-12-16T00:59:27Z through 2026-12-17T00:59:27Z. No Daily brief issue exists. Would create issue \"Daily brief\" with label `proactive-agent` and body \"The proactive agent posts a summary here every weekday.\", then add this comment:\n\n### Morning brief — 2026-12-17\n- **Merged PRs:** None.\n- **PRs awaiting review:** [#4 Add --version flag](https://github.com/Shivam-Katare/proactive-agent-demo/pull/4) — open for ~24 minutes; [#5 Add a quick start section to the README](https://github.com/Shivam-Katare/proactive-agent-demo/pull/5) — open for ~23 minutes.\n- **Failed CI on main:** [CI run 49945214803](https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/49945214803) on [commit a55ebfa](https://github.com/Shivam-Katare/proactive-agent-demo/commit/a55ebfa8326588cd4a510101642785aa0cb6c71f): `tests/test_store.py::test_tag_line` failed because `'urgent, bug'` did not equal `'bug, urgent'`; 1 failed, 9 passed. Already tracked by [#6](https://github.com/Shivam-Katare/proactive-agent-demo/issues/6).\n- **New issues:** [#1 Add due dates to tasks](https://github.com/Shivam-Katare/proactive-agent-demo/issues/1), [#2 tasklite list crashes if the task file is empty](https://github.com/Shivam-Katare/proactive-agent-demo/issues/2), [#3 Support deleting a task](https://github.com/Shivam-Katare/proactive-agent-demo/issues/3), and [#6 Flaky test: test_tag_line](https://github.com/Shivam-Katare/proactive-agent-demo/issues/6).\n\n**Look first:** the failed CI run because `main` is red on `test_tag_line`; issue #6 already tracks the failure.",
+  "outputs": [],
+  "tokens": {
+    "input": 34116,
+    "cached": 8832,
+    "output": 3652
+  },
+  "cost_usd": 0.0889,
+  "actions_run_url": "https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/49946426436",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": true,
+  "error": null
+}
