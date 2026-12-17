@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import yaml  # noqa: E402
 
 from dispatcher import events, github, records  # noqa: E402
-from dispatcher.agent import AgentError, run_agent  # noqa: E402
+from dispatcher.agent import AgentError, Terminated, install_stop_handler, run_agent  # noqa: E402
 from dispatcher.config import IN_ACTIONS, KIT_DIR, ROUTINES_DIR, WORKFLOW_FILE, Config, load_config, repo_dir  # noqa: E402
 from dispatcher.permissions import build_permission, describe_allowed  # noqa: E402
 from dispatcher.routines import Routine, load_routines, render  # noqa: E402
@@ -160,6 +160,9 @@ def run_one(r: Routine, cfg: Config, event: events.Event, cwd: Path, log: record
         record.result, record.error, record.tokens = "failed", str(exc), exc.tokens
         record.summary = str(exc)
         record.details = exc.transcript[-1500:]
+    except Terminated as exc:
+        record.result, record.error, record.summary = "failed", str(exc), str(exc)
+        record.details = "The run was stopped from outside (cancelled, or the job ran out of time)."
     except Exception as exc:  # a failed routine is recorded, never hidden
         record.result, record.error = "failed", f"{type(exc).__name__}: {exc}"
         record.summary = record.error
@@ -353,7 +356,8 @@ def main() -> int:
 
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
-            stream.reconfigure(encoding="utf-8", errors="replace")
+            stream.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
+    install_stop_handler()
     cfg, cwd = load_config(), repo_dir()
     commands = {"run": cmd_run, "plan": cmd_plan, "check": cmd_check, "list": cmd_list}
     return commands[args.command](args, cfg, cwd)

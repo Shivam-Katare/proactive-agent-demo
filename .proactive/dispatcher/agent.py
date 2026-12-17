@@ -15,6 +15,7 @@ import shutil
 import signal
 import subprocess
 import tempfile
+import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -66,27 +67,107 @@ def write_config(model: str, permission: dict, max_steps: int, directory: Path) 
     return path
 
 
-def _run(cmd: list[str], prompt: str, env: dict, cwd: Path, timeout_s: int) -> tuple[str, bool]:
-    """Run OpenCode, kill the whole process tree on timeout. Returns (stdout, timed_out)."""
-    kwargs: dict = {}
-    if os.name == "posix":
-        kwargs["start_new_session"] = True
-    proc = subprocess.Popen(
-        cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        cwd=cwd, env=env, text=True, encoding="utf-8", errors="replace", **kwargs,
-    )
+_CURRENT: subprocess.Popen | None = None  # the running OpenCode process, for the stop-signal handler
+
+
+class Terminated(Exception):
+    """The dispatcher was told to stop (e.g. SIGTERM) while a routine was running."""
+
+
+def _kill_tree(proc: subprocess.Popen) -> None:
     try:
-        out, err = proc.communicate(prompt, timeout=timeout_s)
-        if err.strip():
-            print(err.strip()[-2000:])
-        return out, False
-    except subprocess.TimeoutExpired:
         if os.name == "posix":
             os.killpg(proc.pid, signal.SIGKILL)
         else:
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
-        out, _ = proc.communicate()
-        return out or "", True
+    except (ProcessLookupError, PermissionError, OSError):
+        pass
+
+
+def install_stop_handler() -> None:
+    """On SIGTERM: stop OpenCode and raise, so the routine is recorded as failed instead of vanishing."""
+
+    def handler(signum, _frame):
+        if _CURRENT is not None and _CURRENT.poll() is None:
+            _kill_tree(_CURRENT)
+        raise Terminated(f"Stopped by signal {signum} while the routine was running")
+
+    if hasattr(signal, "SIGTERM"):
+        signal.signal(signal.SIGTERM, handler)
+
+
+def describe_event(event: dict) -> str | None:
+    """One log line per finished agent step, so the Actions log shows what the agent did."""
+    if event.get("type") == "error":
+        error = event.get("error") or {}
+        return f"    ✗ error: {(error.get('data') or {}).get('message') or error.get('name')}"
+    part = event.get("part") or {}
+    if part.get("type") != "tool":
+        return None
+    state = part.get("state") or {}
+    if state.get("status") not in ("completed", "error"):
+        return None
+    args = state.get("input") or {}
+    target = args.get("command") or args.get("filePath") or args.get("pattern") or args.get("path") or ""
+    line = f"    · {part.get('tool')}: {str(target).splitlines()[0][:160] if target else ''}"
+    if state.get("status") == "error":
+        line += f"  ✗ {str(state.get('error', '')).strip()[:200]}"
+    return line
+
+
+def _run(cmd: list[str], prompt: str, env: dict, cwd: Path, timeout_s: int) -> tuple[str, bool]:
+    """Run OpenCode, print each step as it happens, kill the process tree on timeout.
+
+    Returns (stdout, timed_out).
+    """
+    global _CURRENT
+    kwargs: dict = {"start_new_session": True} if os.name == "posix" else {}
+    proc = subprocess.Popen(
+        cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        cwd=cwd, env=env, text=True, encoding="utf-8", errors="replace", bufsize=1, **kwargs,
+    )
+    _CURRENT = proc
+    out_lines: list[str] = []
+    err_lines: list[str] = []
+
+    def read_stdout():
+        for line in proc.stdout:
+            out_lines.append(line)
+            try:
+                message = describe_event(json.loads(line))
+            except ValueError:
+                continue
+            if message:
+                print(message, flush=True)
+
+    def read_stderr():
+        for line in proc.stderr:
+            err_lines.append(line)
+
+    readers = [threading.Thread(target=read_stdout, daemon=True), threading.Thread(target=read_stderr, daemon=True)]
+    for t in readers:
+        t.start()
+    try:
+        proc.stdin.write(prompt)
+        proc.stdin.close()
+    except (BrokenPipeError, OSError):
+        pass
+
+    timed_out = False
+    try:
+        proc.wait(timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        _kill_tree(proc)
+        proc.wait()
+        timed_out = True
+    finally:
+        _CURRENT = None
+    for t in readers:
+        t.join(timeout=5)
+    err = "".join(err_lines).strip()
+    if err:
+        print(err[-2000:], flush=True)
+    return "".join(out_lines), timed_out
 
 
 def _parse_events(stdout: str) -> tuple[str, list[str], list[str], dict]:

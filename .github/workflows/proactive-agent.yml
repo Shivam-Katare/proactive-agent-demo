@@ -42,6 +42,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  PYTHONUNBUFFERED: "1"       # show the log live, and keep it if the job is stopped
   OPENCODE_VERSION: "1.4.0" # the kit is tested with this version; newer ones changed the config format
 
 jobs:
