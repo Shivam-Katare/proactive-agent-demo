@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-17T00-51-43Z_flaky-tests",
+  "routine": "flaky-tests",
+  "trigger": {
+    "type": "event",
+    "value": "workflow_run.failed"
+  },
+  "started_at": "2026-12-17T00:51:43Z",
+  "duration_s": 197.3,
+  "result": "acted",
+  "summary": "Created a labeled flaky-test issue for test_tag_line after reruns confirmed intermittent failure.",
+  "details": "CI run: https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/49945214803\nReran pytest -q tests/test_store.py::test_tag_line three times: 2 failed with the same tag-order assertion, 1 passed.\nIssue tests/test_store.py:42-44; no repository files changed.",
+  "outputs": [
+    {
+      "kind": "issue",
+      "title": "Flaky test: test_tag_line",
+      "url": "https://github.com/Shivam-Katare/proactive-agent-demo/issues/6"
+    }
+  ],
+  "tokens": {
+    "input": 146961,
+    "cached": 117248,
+    "output": 4627
+  },
+  "cost_usd": 0.1291,
+  "actions_run_url": "https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/49945257442",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": false,
+  "error": null
+}

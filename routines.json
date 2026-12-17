@@ -1,0 +1,60 @@
+{
+  "repo": "Shivam-Katare/proactive-agent-demo",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "provider": "Nebius Token Factory",
+  "prices_usd_per_1m_tokens": {
+    "input": 2.0,
+    "cached_input": 0.2,
+    "output": 10.0
+  },
+  "routines": [
+    {
+      "name": "docs-drift",
+      "title": "Docs drift",
+      "description": "After a push to the default branch, checks if the README and docs still match the code, and opens or updates one PR to fix them if not.",
+      "trigger": {
+        "type": "event",
+        "value": "push",
+        "label": "Push to the default branch"
+      },
+      "next_run_at": null,
+      "enabled": true
+    },
+    {
+      "name": "flaky-tests",
+      "title": "Flaky tests",
+      "description": "When CI fails, reruns the failed tests. If they pass on a rerun, opens or updates one issue per flaky test.",
+      "trigger": {
+        "type": "event",
+        "value": "workflow_run.failed",
+        "label": "When CI fails"
+      },
+      "next_run_at": null,
+      "enabled": true
+    },
+    {
+      "name": "morning-brief",
+      "title": "Morning brief",
+      "description": "Posts a summary of what changed since the last brief (merged PRs, PRs waiting for review, failed CI, new issues) as a comment on the \"Daily brief\" issue.",
+      "trigger": {
+        "type": "schedule",
+        "value": "0 9 * * 1-5",
+        "label": "0 9 * * 1-5 (UTC)"
+      },
+      "next_run_at": "2026-12-17T09:00:00Z",
+      "enabled": true
+    },
+    {
+      "name": "stale-prs",
+      "title": "Stale PRs",
+      "description": "Every Monday, finds PRs with no activity for 7+ days and comments on each with what it's waiting on and the next step.",
+      "trigger": {
+        "type": "schedule",
+        "value": "0 8 * * 1",
+        "label": "0 8 * * 1 (UTC)"
+      },
+      "next_run_at": "2026-12-21T08:00:00Z",
+      "enabled": true
+    }
+  ]
+}
