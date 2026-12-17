@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-17T03-07-03Z_morning-brief",
+  "routine": "morning-brief",
+  "trigger": {
+    "type": "manual",
+    "value": "Run workflow"
+  },
+  "started_at": "2026-12-17T03:07:03Z",
+  "duration_s": 155.0,
+  "result": "quiet",
+  "summary": "Dry run only: found reportable activity and prepared one morning-brief comment for existing issue #7, but created nothing.",
+  "details": "Would comment on https://github.com/Shivam-Katare/proactive-agent-demo/issues/7; no duplicate comment for this interval exists. Draft covers merged PR #8, unreviewed PRs #4 and #5 with current wait times, eight failed main CI runs distinguishing the persistent CLI failure from known flaky issue #6, and new agent-created issue #7.",
+  "outputs": [],
+  "tokens": {
+    "input": 153236,
+    "cached": 86400,
+    "output": 10088
+  },
+  "cost_usd": 0.2518,
+  "actions_run_url": "https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/49964853583",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": true,
+  "error": null
+}
