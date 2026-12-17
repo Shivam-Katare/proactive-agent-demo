@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-17T01-09-16Z_morning-brief",
+  "routine": "morning-brief",
+  "trigger": {
+    "type": "manual",
+    "value": "Run workflow"
+  },
+  "started_at": "2026-12-17T01:09:16Z",
+  "duration_s": 174.7,
+  "result": "acted",
+  "summary": "Created Daily brief #7 and posted the 2026-12-17 morning brief.",
+  "details": "Reported 0 merged PRs, 2 PRs awaiting review, 1 failed CI run on main, and 4 new issues. First priority is the failing main CI test job.",
+  "outputs": [
+    {
+      "kind": "issue",
+      "title": "Daily brief",
+      "url": "https://github.com/Shivam-Katare/proactive-agent-demo/issues/7"
+    },
+    {
+      "kind": "comment",
+      "title": "Morning brief — 2026-12-17",
+      "url": "https://github.com/Shivam-Katare/proactive-agent-demo/issues/7#issuecomment-7791366389"
+    }
+  ],
+  "tokens": {
+    "input": 160192,
+    "cached": 141440,
+    "output": 5980
+  },
+  "cost_usd": 0.1256,
+  "actions_run_url": "https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/49947956230",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": false,
+  "error": null
+}
