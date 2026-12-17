@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-17T01-58-51Z_flaky-tests",
+  "routine": "flaky-tests",
+  "trigger": {
+    "type": "event",
+    "value": "workflow_run.failed"
+  },
+  "started_at": "2026-12-17T01:58:51Z",
+  "duration_s": 155.5,
+  "result": "quiet",
+  "summary": "test_env_var_sets_file failed all three reruns, so this is a consistent failure rather than a flaky test; no GitHub items were created or updated.",
+  "details": "CI run 49955215102 failed at tests/test_cli.py:33 with AssertionError: assert False after checking whether the TASKLITE_FILE-backed path exists. Ran `pytest -q tests/test_cli.py::test_env_var_sets_file` three times on commit abad4d5d094d837d81c6ef22f4e5c508e829d5a5; all three runs failed with the same assertion.",
+  "outputs": [],
+  "tokens": {
+    "input": 74042,
+    "cached": 61696,
+    "output": 2560
+  },
+  "cost_usd": 0.0626,
+  "actions_run_url": "https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/49955258223",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": false,
+  "error": null
+}
