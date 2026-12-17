@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-17T01-39-20Z_docs-drift",
+  "routine": "docs-drift",
+  "trigger": {
+    "type": "event",
+    "value": "push.main"
+  },
+  "started_at": "2026-12-17T01:39:20Z",
+  "duration_s": 181.9,
+  "result": "acted",
+  "summary": "Opened PR #8 to replace the stale TASKLITE_FILE documentation with TASKLITE_PATH.",
+  "details": "Commit 86bc152 changed store_path() to read TASKLITE_PATH. Updated both the README storage guidance and shell example; no code files changed. PR targets main from proactive/docs-drift and has the proactive-agent label.",
+  "outputs": [
+    {
+      "kind": "pr",
+      "title": "Update README for TASKLITE_PATH",
+      "url": "https://github.com/Shivam-Katare/proactive-agent-demo/pull/8"
+    }
+  ],
+  "tokens": {
+    "input": 203033,
+    "cached": 184256,
+    "output": 4496
+  },
+  "cost_usd": 0.1194,
+  "actions_run_url": "https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/49952443977",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": false,
+  "error": null
+}
