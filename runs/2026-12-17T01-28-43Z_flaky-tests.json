@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-17T01-28-43Z_flaky-tests",
+  "routine": "flaky-tests",
+  "trigger": {
+    "type": "event",
+    "value": "workflow_run.failed"
+  },
+  "started_at": "2026-12-17T01:28:43Z",
+  "duration_s": 162.4,
+  "result": "acted",
+  "summary": "Commented on existing flaky-test issue #6 with the new failure and three passing reruns.",
+  "details": "CI run 49950848084 failed tests/test_store.py::test_tag_line at tests/test_store.py:44 with tag order 'urgent, bug' instead of 'bug, urgent'. Ran pytest -q tests/test_store.py::test_tag_line three times on commit 6d4b52a; all three passed.",
+  "outputs": [
+    {
+      "kind": "comment",
+      "title": "Flaky test: test_tag_line — new CI failure and rerun results",
+      "url": "https://github.com/Shivam-Katare/proactive-agent-demo/issues/6#issuecomment-7791744536"
+    }
+  ],
+  "tokens": {
+    "input": 59309,
+    "cached": 44928,
+    "output": 3209
+  },
+  "cost_usd": 0.0698,
+  "actions_run_url": "https://github.com/Shivam-Katare/proactive-agent-demo/actions/runs/49950878069",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": false,
+  "error": null
+}
