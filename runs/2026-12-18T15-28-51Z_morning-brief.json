@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-18T15-28-51Z_morning-brief",
+  "routine": "morning-brief",
+  "trigger": {
+    "type": "schedule",
+    "value": "0 9 * * 1-5"
+  },
+  "started_at": "2026-12-18T15:28:51Z",
+  "duration_s": 175.4,
+  "result": "quiet",
+  "summary": "No PR, issue, or failed-main-CI activity occurred after 2026-12-17T15:28:35Z, so no Daily brief comment was posted.",
+  "details": "The existing open-PR review backlog was unchanged; posting again would repeat the previous brief.",
+  "outputs": [],
+  "tokens": {
+    "input": 197686,
+    "cached": 162240,
+    "output": 6503
+  },
+  "cost_usd": 0.1684,
+  "actions_run_url": "https://github.com/Studio1HQ/proactive-agent-demo/actions/runs/50326840326",
+  "model": "moonshotai/Kimi-K3.1-Pro",
+  "dry_run": false,
+  "error": null
+}
